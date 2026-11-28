@@ -8,7 +8,7 @@
 <div class="col-content">
 <div class="tsd-page-title">
 <h1>Waze Map Editor JavaScript SDK</h1></div>
-<div class="tsd-panel tsd-typography"><p>WME version v2.374-5-g0024d1fa65</p>
+<div class="tsd-panel tsd-typography"><p>WME version v2.382-8-g2fdf5cd1cc</p>
 <h2 id="description" class="tsd-anchor-link">Description<a href="#description" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
 <p>The Waze Map Editor (WME) JavaScript SDK provides a seamless way to execute
 community userscripts over the WME.</p>
@@ -600,6 +600,10 @@ update data models via their relevant modules.</p>
 <td>Use <code>DataModel.Venues.addVenue</code></td>
 </tr>
 <tr>
+<td><code>AddNode</code></td>
+<td>Use <code>DataModel.Segments.connectSegments</code> \ <code>DataModel.Segments.addIntersection</code> \ <code>DataModel.Segments.splitSegment</code></td>
+</tr>
+<tr>
 <td><code>AddOrGetCity</code></td>
 <td>Use <code>DataModel.Cities.getCity</code> \ <code>DataModel.Cities.addCity</code></td>
 </tr>
@@ -610,6 +614,10 @@ update data models via their relevant modules.</p>
 <tr>
 <td><code>AddSegment</code></td>
 <td>Use <code>DataModel.Segments.addSegment</code></td>
+</tr>
+<tr>
+<td><code>ConnectSegment</code></td>
+<td>Use <code>DataModel.Segments.connectSegments</code> (endpoints must already share a location)</td>
 </tr>
 <tr>
 <td><code>CreateObject</code></td>
@@ -626,6 +634,10 @@ update data models via their relevant modules.</p>
 <tr>
 <td><code>DeleteSegment</code></td>
 <td>Use <code>DataModel.Segments.deleteSegment</code></td>
+</tr>
+<tr>
+<td><code>MergeNode</code></td>
+<td>Use <code>DataModel.Segments.connectSegments</code></td>
 </tr>
 <tr>
 <td><code>MergeSegments</code></td>
