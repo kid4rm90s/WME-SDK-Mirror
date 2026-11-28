@@ -431,9 +431,11 @@ export declare const WmeLayerName: {
 	readonly CITIES: "cities";
 	readonly ROADS: "roads";
 	readonly PLACES: "places";
+	readonly VENUES: "venues";
 	readonly PATHS: "paths";
 	readonly JUNCTION_BOXES: "junctionBoxes";
 	readonly CLOSURES: "closures";
+	readonly DISALLOWED_TURNS: "disallowedTurns";
 	readonly PERMANENT_HAZARDS: "permanentHazards";
 	readonly GPS_POINTS: "gpsPoints";
 	readonly HOUSE_NUMBERS: "houseNumbers";
@@ -2968,6 +2970,28 @@ declare class Segments extends SdkModule {
 		segmentIds: number[];
 	}): void;
 	/**
+	 * Connects two segments at a shared endpoint node.
+	 * @returns the id of the node connecting the segments
+	 * @throws DataModelNotFoundError in case either segment is not found in the WME data model
+	 * @throws ValidationError if both segment IDs are the same
+	 * @throws InvalidStateError if connecting the specified segments is not allowed,
+	 * if the segments do not share a common endpoint, if they share multiple endpoints
+	 * without a disambiguating point, or if they are already connected at the endpoint.
+	 */
+	connectSegments(args: {
+		/**
+		 * Optional GeoJSON point of the shared endpoint to connect when the segments share both endpoints.
+		 */
+		point?: Point;
+		/**
+		 * IDs of the two segments to connect.
+		 */
+		segmentIds: [
+			Segment["id"],
+			Segment["id"]
+		];
+	}): Node$1["id"];
+	/**
 	 * Splits two intersecting segments into four segments at their intersection point.
 	 *
 	 * This method divides two intersecting segments into four new segments, with a new node
@@ -3317,16 +3341,25 @@ declare class Streets extends SdkModule {
 		streetName: string;
 	}): Street | null;
 	/**
-	 * Update street attributes. Currently, only supports updating the `direction` of a street.
-	 * @throws DataModelNotFoundError if the street with the given `streetId` is not found in the WME data model.
+	 * Update street attributes.
+	 * @throws DataModelNotFoundError if the street with the given `streetId` or the road shield with the given `signType` is not found in the WME data model.
 	 * @throws InvalidStateError if editing is not currently allowed(e.g., not in edit mode)
 	 * or if the update action fails for other reasons.
+	 * @throws ValidationError if no attributes to update are provided or if the road shield attributes are invalid.
 	 */
 	updateStreet(args: {
 		/**
 		 * The new direction for the street.
 		 */
-		direction?: string;
+		direction?: string | null;
+		/**
+		 * The new sign text for the street's road shield.
+		 */
+		signText?: string | null;
+		/**
+		 * The ID of the sign type (road shield) for the street.
+		 */
+		signType?: number | null;
 		/**
 		 * The ID of the street to be updated.
 		 */
