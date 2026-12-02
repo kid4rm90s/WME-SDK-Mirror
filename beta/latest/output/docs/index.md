@@ -1,6 +1,6 @@
 ---
 sdk: WME
-version: v2.382-8-g2fdf5cd1cc
+version: v2.384-7-g665abcd1b2
 generated: 2026-10-28
 sections:
   classes: classes.md
@@ -47,7 +47,7 @@ docs:
 > **Use this index to discover available documentation and their content.**
 > For searching SDK entities, refer to the Source Guide below, then navigate to the relevant section.
 
-> **SDK Version:** v2.382-8-g2fdf5cd1cc
+> **SDK Version:** v2.384-7-g665abcd1b2
 > **Docs generated:** 2026-10-28
 
 > Each section below lists the source file and the entities it contains.

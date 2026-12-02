@@ -832,8 +832,9 @@ provides `isInitialized()`, `isLoggedIn()`, `isMapLoading()`, `isInitialDataLoad
 `getUserInfo()` and `getManagedCountries()`.
 
 > **Async mode (v2.371+):** passing `mode: 'async'` to `getWmeSdk()` returns an
-> `AsyncWmeSDK` whose methods all return Promises. See “Async Mode” below. Sync remains the
-default and is what these templates use.
+> `AsyncWmeSDK` whose methods all return Promises. Sync is still the default but deprecated —
+> see “Async Mode” below for the step-by-step migration method. The templates below stay in
+> sync form; add `mode: 'async'` + `await` per that section when porting one.
 
 ### Simple pattern (no UI bootstrap polling needed)
 
@@ -1210,11 +1211,14 @@ wmeSDK.StreetView.isStreetViewActive()
 
 ## Async Mode (`mode: 'async'`, v2.371+)
 
-The SDK team is migrating WME to Zustand-based async stores. Passing `mode: 'async'` wraps
-every module method (except `SdkEventBus` and `Errors`) in a Promise via a lazy Proxy:
+The SDK team is migrating WME to Zustand-based async stores. Per the official docs, **the
+default synchronous mode is deprecated and will be removed in a future release**. Passing
+`mode: 'async'` wraps every module method (except `SdkEventBus`/`Events` registration and
+`Errors`) in a Promise via a lazy Proxy. Omitting `mode` still works but logs a deprecation
+warning in the console.
 
 ```javascript
-// Sync (default) — what existing scripts use
+// Sync (deprecated default) — what existing scripts use
 const wmeSDK = getWmeSdk({ scriptId: 'my-script', scriptName: 'My Script' });
 const seg = wmeSDK.DataModel.Segments.getById({ segmentId: 123 });   // Segment | null
 
@@ -1225,8 +1229,43 @@ const seg = await wmeSDK.DataModel.Segments.getById({ segmentId: 123 });  // Pro
 
 - Only the data/mutation methods become Promises; `Events.on/off/once` and `Errors` stay sync.
 - `getWmeSdk({ mode: 'async', ... })` returns an `AsyncWmeSDK` (`PromisifiedModule<WmeSDK>`).
-- Pick **one** mode per script — do not mix. Sync stays the default; treat async as the
-  forward path as WME moves to async stores.
+- Pick **one** mode per script — do not mix. Async is the forward path; sync is on the way out.
+
+### Method: migrating to async mode with minimal code changes
+
+Do **not** read every call site and hope you caught them. The lazy Proxy means `await` on a
+non-Promise is a no-op, so an over-approximated `async` conversion is safe while a missed one
+is a silent bug (`segment.isAtoB` on a `Promise` → `undefined`). Work top-down:
+
+1. **Flip the mode first, change nothing else.**
+   ```diff
+   - const wmeSDK = getWmeSdk({ scriptId: SCRIPT_ID, scriptName: SCRIPT_NAME });
+   + const wmeSDK = getWmeSdk({ scriptId: SCRIPT_ID, scriptName: SCRIPT_NAME, mode: 'async' });
+   ```
+2. **Accept the async boundary once, at the top.** Initialize below `SDK_INITIALIZED` and
+   make `init` async — never `await getWmeSdk()`:
+   ```javascript
+   window.SDK_INITIALIZED.then(init);
+   async function init() {
+     wmeSDK = getWmeSdk({ scriptId: SCRIPT_ID, scriptName: SCRIPT_NAME, mode: 'async' });
+     await bootstrap();          // data reads now resolve here
+   }
+   ```
+3. **Mark every function that calls an SDK read/mutation `async`, and `await` the call.**
+   Top-down: the first caller forces its caller to be async, up to the event handler or
+   entry point (which async accepts natively). Grep the SDK module namespaces to find them:
+   `grep -nE "wmeSDK\.(DataModel|Map|Editing|State|Sidebar|Settings|Shortcuts|LayerSwitcher|IssueTracker|StreetView)\."`.
+   `Events.on/off/once` handlers may stay sync unless they read data — if they need the
+   data, return a promise from the handler (`async () => { ... }`) rather than wrapping in IIFE.
+4. **`Promise.all` anything already in a loop.** Loop bodies that ran synchronously for a
+   benefit (one bulk redraw, batched UI update) should collect and resolve together:
+   ```javascript
+   const segs = await Promise.all(ids.map((id) => wmeSDK.DataModel.Segments.getById({ segmentId: id })));
+   ```
+5. **Verify.** Flip nothing else, reload, and check for the deprecation warning's absence and
+   for `undefined` properties off model objects — those are `await`-sites you missed. In the
+   console `wmeSDK.DataModel.Segments.getById({segmentId}) instanceof Promise` confirms the
+   mode actually took effect.
 
 ## WazeToastr — Toast Notifications
 
@@ -1565,6 +1604,8 @@ if (userInfo.rank < 2) { // require L3+
 7. **Unsubscribe from events and disconnect observers** when a feature is disabled or torn down.
 8. **Use `@include` with regex** to match both www and beta WME: `/^https:\/\/(www|beta)\.waze\.com\/(?!user\/)(.{2,6}\/)?editor.*$/`
 9. Scripts run in **Tampermonkey** — declare all required `@grant` directives; `@grant unsafeWindow` is needed to access `SDK_INITIALIZED`.
+10. **Write new scripts in async mode** (`mode: 'async'`); sync is deprecated. To migrate an existing script, flip the mode and make init async, then `await` outside-in — never add sync calls to an async script.
+10. **Write new scripts in async mode** (`mode: 'async'`); sync mode is deprecated. When migrating an existing script, flip the mode and make init async as one change, then `await` outside-in — never introduce sync calls into an async script.
 
 ---
 

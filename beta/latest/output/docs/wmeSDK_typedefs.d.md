@@ -1737,7 +1737,7 @@ export interface MapComment {
 	 */
 	subject: string;
 }
-type UpdateRequestSource = "MOBILE_CLIENT" | "MOBILE_WEB" | "WEB" | "REPORTING_AGENT";
+type UpdateRequestSource = "MOBILE_CLIENT" | "MOBILE_WEB" | "WEB" | "REPORTING_AGENT" | "PARTNER_HUB";
 export type UpdateRequestType = "BLOCKED_ROAD" | "INCORRECT_ADDRESS" | "INCORRECT_GENERAL_ERROR" | "INCORRECT_JUNCTION" | "INCORRECT_MISSING_ROUNDABOUT" | "INCORRECT_ROUTE" | "INCORRECT_TURN" | "MISSING_BRIDGE_OVERPASS" | "MISSING_EXIT" | "MISSING_ROAD" | "TURN_NOT_ALLOWED" | "WRONG_DRIVING_DIRECTIONS";
 export type UnpavedRoadsSetting = "ALLOW" | "DISALLOW" | "AVOID_LONG_ONES";
 /**
@@ -1871,7 +1871,7 @@ export interface MapUpdateRequest {
 	/**
 	 * The source of the map update request.
 	 */
-	source: UpdateRequestSource;
+	source: UpdateRequestSource | null;
 	/**
 	 * The type of the map update request.
 	 */
